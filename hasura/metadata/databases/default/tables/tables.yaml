@@ -1,0 +1,139 @@
+# Phones only read, and only their own game. Every change goes through an action.
+- table: { schema: public, name: games }
+  object_relationships:
+    - name: host
+      using: { foreign_key_constraint_on: host_team_id }
+  array_relationships:
+    - name: teams
+      using:
+        foreign_key_constraint_on:
+          column: game_id
+          table: { schema: public, name: teams }
+    - name: round_list
+      using:
+        foreign_key_constraint_on:
+          column: game_id
+          table: { schema: public, name: rounds }
+  select_permissions:
+    - role: team
+      permission:
+        columns:
+          - id
+          - join_code
+          - state
+          - host_team_id
+          - categories
+          - rounds
+          - time_limit_minutes
+          - buffer_seconds
+          - host_away
+        filter: { teams: { id: { _eq: X-Hasura-User-Id } } }
+- table: { schema: public, name: teams }
+  object_relationships:
+    - name: game
+      using: { foreign_key_constraint_on: game_id }
+  select_permissions:
+    - role: team
+      permission:
+        # Not "secret": whoever knows it can play as that team.
+        columns: [id, name, created_at, score]
+        filter: { game: { teams: { id: { _eq: X-Hasura-User-Id } } } }
+- table: { schema: public, name: rounds }
+  object_relationships:
+    - name: game
+      using: { foreign_key_constraint_on: game_id }
+  array_relationships:
+    - name: answers
+      using:
+        foreign_key_constraint_on:
+          column: round_id
+          table: { schema: public, name: answers }
+    - name: stop_votes
+      using:
+        foreign_key_constraint_on:
+          column: round_id
+          table: { schema: public, name: stop_votes }
+    - name: finishes
+      using:
+        foreign_key_constraint_on:
+          column: round_id
+          table: { schema: public, name: finishes }
+    - name: objections
+      using:
+        foreign_key_constraint_on:
+          column: round_id
+          table: { schema: public, name: objections }
+  select_permissions:
+    - role: team
+      permission:
+        columns:
+          - id
+          - number
+          - mode
+          - letter
+          - drawn_at
+          - starts_at
+          - ends_at
+          - ended_at
+          - ended_by
+          - finished_team_id
+          - scoring_index
+        filter: { game: { teams: { id: { _eq: X-Hasura-User-Id } } } }
+- table: { schema: public, name: answers }
+  object_relationships:
+    - name: round
+      using: { foreign_key_constraint_on: round_id }
+  select_permissions:
+    - role: team
+      permission:
+        columns: [team_id, category, text, points, match_key]
+        # Other teams' answers stay hidden until the round has ended.
+        filter:
+          _or:
+            - team_id: { _eq: X-Hasura-User-Id }
+            - round:
+                ended_at: { _is_null: false }
+                game: { teams: { id: { _eq: X-Hasura-User-Id } } }
+- table: { schema: public, name: stop_votes }
+  object_relationships:
+    - name: round
+      using: { foreign_key_constraint_on: round_id }
+  select_permissions:
+    - role: team
+      permission:
+        columns: [team_id]
+        filter: { round: { game: { teams: { id: { _eq: X-Hasura-User-Id } } } } }
+- table: { schema: public, name: finishes }
+  object_relationships:
+    - name: round
+      using: { foreign_key_constraint_on: round_id }
+  select_permissions:
+    - role: team
+      permission:
+        columns: [team_id]
+        filter: { round: { game: { teams: { id: { _eq: X-Hasura-User-Id } } } } }
+- table: { schema: public, name: objections }
+  object_relationships:
+    - name: round
+      using: { foreign_key_constraint_on: round_id }
+  array_relationships:
+    - name: votes
+      using:
+        foreign_key_constraint_on:
+          column: objection_id
+          table: { schema: public, name: votes }
+  select_permissions:
+    - role: team
+      permission:
+        columns: [id, category, team_ids, by_team_id, rejected]
+        filter: { round: { game: { teams: { id: { _eq: X-Hasura-User-Id } } } } }
+- table: { schema: public, name: votes }
+  object_relationships:
+    - name: objection
+      using: { foreign_key_constraint_on: objection_id }
+  select_permissions:
+    - role: team
+      permission:
+        columns: [team_id, reject]
+        filter:
+          objection: { round: { game: { teams: { id: { _eq: X-Hasura-User-Id } } } } }

@@ -1,0 +1,156 @@
+actions:
+  - name: createGame
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: anonymous
+      - role: team
+  - name: openGame
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: anonymous
+      - role: team
+  - name: joinGame
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: anonymous
+      - role: team
+  - name: updateSettings
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: renameTeam
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: makeHost
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: removeTeam
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: leaveGame
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: startGame
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: pickMode
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: drawLetter
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: startRound
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: saveAnswers
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: finishRound
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: voteToStop
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: nextRound
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: nextCategory
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: objectTo
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: voteOn
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: closeVote
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: mergeAnswers
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: splitAnswers
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: hostIsHere
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+  - name: takeOver
+    definition:
+      kind: synchronous
+      handler: '{{SERVER_URL}}/actions'
+    permissions:
+      - role: team
+custom_types:
+  enums: []
+  input_objects:
+    - name: AnswerInput
+  objects:
+    - name: Entry
+    - name: Done
+  scalars: []

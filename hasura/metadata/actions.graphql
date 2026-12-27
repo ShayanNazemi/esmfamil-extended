@@ -1,0 +1,117 @@
+type Mutation {
+  createGame(teamName: String!, secret: String!): Entry!
+}
+
+type Mutation {
+  openGame(code: String!, secret: String!): Entry!
+}
+
+type Mutation {
+  joinGame(code: String!, teamName: String!, secret: String!): Entry!
+}
+
+type Mutation {
+  updateSettings(
+    categories: [String!]!
+    rounds: Int!
+    timeLimitMinutes: Int!
+    bufferSeconds: Int!
+  ): Done!
+}
+
+type Mutation {
+  renameTeam(teamName: String!): Done!
+}
+
+type Mutation {
+  makeHost(teamId: String!): Done!
+}
+
+type Mutation {
+  removeTeam(teamId: String!): Done!
+}
+
+type Mutation {
+  leaveGame: Done!
+}
+
+type Mutation {
+  startGame: Done!
+}
+
+type Mutation {
+  pickMode(mode: String!): Done!
+}
+
+type Mutation {
+  drawLetter: Done!
+}
+
+type Mutation {
+  startRound: Done!
+}
+
+type Mutation {
+  saveAnswers(roundId: String!, answers: [AnswerInput!]!): Done!
+}
+
+type Mutation {
+  finishRound(roundId: String!, answers: [AnswerInput!]!): Done!
+}
+
+type Mutation {
+  voteToStop(roundId: String!, agree: Boolean!): Done!
+}
+
+type Mutation {
+  nextRound(roundId: String!): Done!
+}
+
+type Mutation {
+  nextCategory(roundId: String!, category: String!): Done!
+}
+
+type Mutation {
+  objectTo(roundId: String!, category: String!, teamId: String!): Done!
+}
+
+type Mutation {
+  voteOn(objectionId: String!, reject: Boolean!): Done!
+}
+
+type Mutation {
+  closeVote(objectionId: String!): Done!
+}
+
+type Mutation {
+  mergeAnswers(roundId: String!, category: String!, teamId: String!, withTeamId: String!): Done!
+}
+
+type Mutation {
+  splitAnswers(roundId: String!, category: String!, teamId: String!): Done!
+}
+
+type Mutation {
+  hostIsHere: Done!
+}
+
+type Mutation {
+  takeOver: Done!
+}
+
+input AnswerInput {
+  category: String!
+  text: String!
+}
+
+type Entry {
+  status: String!
+  code: String!
+  teamId: String
+  token: String
+  serverTime: Float!
+}
+
+type Done {
+  ok: Boolean!
+}
