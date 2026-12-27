@@ -1,29 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { updateSettings, type Settings } from "./api"
-import { compareKey } from "./rules"
+import { CategoryCard, CategoryPanel } from "./Categories"
 import { Icon, useNotice } from "./ui"
-
-const MAX_CATEGORIES = 20
-const SUGGESTIONS = [
-  "اسم",
-  "فامیل",
-  "شهر",
-  "کشور",
-  "غذا",
-  "حیوان",
-  "شغل",
-  "اشیا",
-  "میوه",
-  "گل و گیاه",
-  "رنگ",
-  "ماشین",
-  "ورزش",
-  "عضو بدن",
-  "فیلم و سریال",
-  "آدم معروف",
-  "برند",
-  "چیزی در آشپزخانه",
-]
 
 /**
  * Shows the host's changes at once and saves them in the background, one
@@ -68,46 +46,21 @@ function useDraft(saved: Settings) {
 
 export function HostSettings({ saved }: { saved: Settings }) {
   const { settings, change } = useDraft(saved)
-  const notice = useNotice()
   const { categories, rounds, timeLimitMinutes, bufferSeconds } = settings
-  const choices = [...new Set([...SUGGESTIONS, ...categories])]
-
-  function toggleCategory(name: string) {
-    if (!categories.includes(name)) return addCategory(name)
-    if (categories.length === 1) return notice("دست‌کم یک دسته لازم است.")
-    void change({ categories: categories.filter((item) => item !== name) })
-  }
-
-  function addCategory(name: string) {
-    if (categories.length >= MAX_CATEGORIES) {
-      return notice("بیشتر از ۲۰ دسته نمی‌شود.")
-    }
-    void change({ categories: [...categories, name] })
-  }
+  const [isChoosing, setChoosing] = useState(false)
 
   return (
     <>
       <Section title="دسته‌ها" note={`${categories.length} دسته`}>
-        <div className="chips">
-          {choices.map((name) => (
-            <button
-              key={name}
-              className="chip"
-              aria-pressed={categories.includes(name)}
-              onClick={() => toggleCategory(name)}
-            >
-              {name}
-            </button>
-          ))}
-        </div>
-        <NewCategory
-          onAdd={(name) =>
-            categories.some((item) => compareKey(item) === compareKey(name))
-              ? notice("این دسته از قبل هست.")
-              : addCategory(name)
-          }
-        />
+        <CategoryCard categories={categories} onOpen={() => setChoosing(true)} />
       </Section>
+      {isChoosing && (
+        <CategoryPanel
+          categories={categories}
+          onChange={(next) => void change({ categories: next })}
+          onClose={() => setChoosing(false)}
+        />
+      )}
 
       <Section title="اندازه‌ی بازی">
         <div className="glass steppers">
@@ -149,13 +102,7 @@ export function SettingsSummary({ settings }: { settings: Settings }) {
   return (
     <>
       <Section title="دسته‌ها" note={`${settings.categories.length} دسته`}>
-        <ul className="chips">
-          {settings.categories.map((name) => (
-            <li key={name} className="chip">
-              {name}
-            </li>
-          ))}
-        </ul>
+        <CategoryCard categories={settings.categories} />
       </Section>
       <Section title="اندازه‌ی بازی">
         <dl className="glass steppers">
@@ -188,34 +135,6 @@ function Section(props: { title: string; note?: string; children: ReactNode }) {
       </div>
       {props.children}
     </section>
-  )
-}
-
-function NewCategory({ onAdd }: { onAdd: (name: string) => void }) {
-  const [name, setName] = useState("")
-  return (
-    <form
-      className="new-category"
-      onSubmit={(event) => {
-        event.preventDefault()
-        const wanted = name.replace(/\s+/g, " ").trim()
-        if (!compareKey(wanted)) return
-        onAdd(wanted)
-        setName("")
-      }}
-    >
-      <input
-        aria-label="دسته‌ی تازه"
-        placeholder="دسته‌ی خودتان"
-        maxLength={25}
-        autoComplete="off"
-        value={name}
-        onChange={(event) => setName(event.target.value)}
-      />
-      <button className="secondary" disabled={!name.trim()}>
-        <Icon name="plus" /> افزودن
-      </button>
-    </form>
   )
 }
 

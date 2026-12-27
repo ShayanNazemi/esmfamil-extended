@@ -75,17 +75,24 @@ export function Dialog(props: {
   title: string
   onClose: () => void
   children: ReactNode
+  className?: string
+  /** A button next to the title */
+  action?: ReactNode
 }) {
   const ref = useRef<HTMLDialogElement>(null)
+  const title = useRef<HTMLHeadingElement>(null)
+  const hasAction = Boolean(props.action)
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
+    // Otherwise the button next to the title would start out focused.
+    if (hasAction) title.current!.focus()
     return () => dialog.close()
-  }, [])
+  }, [hasAction])
   return (
     <dialog
       ref={ref}
-      className="glass dialog"
+      className={`glass dialog ${props.className ?? ""}`}
       aria-label={props.title}
       onCancel={(event) => {
         event.preventDefault()
@@ -94,7 +101,12 @@ export function Dialog(props: {
       onClick={(event) => event.target === ref.current && props.onClose()}
     >
       <div className="dialog-body">
-        <h2>{props.title}</h2>
+        <div className="dialog-title">
+          <h2 ref={title} tabIndex={-1}>
+            {props.title}
+          </h2>
+          {props.action}
+        </div>
         {props.children}
       </div>
     </dialog>
@@ -114,15 +126,21 @@ export function Notices({ children }: { children: ReactNode }) {
     (text: string | null) => setNotice(text ? { text, id: Date.now() } : null),
     []
   )
+  const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!notice) return
+    // Shown as a popover, or an open dialog would cover it.
+    box.current?.showPopover?.()
     const timer = setTimeout(() => setNotice(null), 4000)
-    return () => clearTimeout(timer)
+    return () => {
+      clearTimeout(timer)
+      box.current?.hidePopover?.()
+    }
   }, [notice])
   return (
     <NoticeContext value={show}>
       {children}
-      <div className="notices" role="status">
+      <div ref={box} popover="manual" className="notices" role="status">
         {notice && (
           <p key={notice.id} className="notice">
             {notice.text}
